@@ -1,0 +1,568 @@
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Они придумали Интернет</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --secondary: #06b6d4;
+            --accent: #8b5cf6;
+            --dark: #0f172a;
+        }
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            background: #0f172a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-gradient {
+            background: radial-gradient(ellipse at top, rgba(79, 70, 229, 0.3) 0%, transparent 50%),
+                        radial-gradient(ellipse at bottom, rgba(6, 182, 212, 0.2) 0%, transparent 50%);
+        }
+        
+        .card-gradient {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+        }
+        
+        .glow {
+            box-shadow: 0 0 40px rgba(79, 70, 229, 0.15);
+        }
+        
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .network-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.4;
+        }
+        
+        .content-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .person-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .person-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(79, 70, 229, 0.25);
+        }
+        
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(99, 102, 241, 0.5), transparent);
+        }
+        
+        .quote-mark {
+            font-size: 6rem;
+            line-height: 1;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0.3;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .back-to-top {
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .nav-blur {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        
+        .image-frame {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-frame::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 60%, rgba(15, 23, 42, 0.8) 100%);
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        @media (max-width: 768px) {
+            .quote-mark {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="networkCanvas" class="network-bg"></canvas>
+    
+    <div class="content-wrapper">
+        <!-- Navigation -->
+        <nav class="fixed top-0 left-0 right-0 z-50 nav-blur bg-slate-900/70 border-b border-white/5">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <a href="#" class="text-lg font-bold gradient-text">Интернет</a>
+                    <div class="hidden md:flex space-x-8 text-sm font-medium text-slate-300">
+                        <a href="#team" class="hover:text-white transition-colors">Команда</a>
+                        <a href="#forster" class="hover:text-white transition-colors">Форстер</a>
+                        <a href="#licklider" class="hover:text-white transition-colors">Ликлайдер</a>
+                        <a href="#cerf" class="hover:text-white transition-colors">Серф</a>
+                        <a href="#berners-lee" class="hover:text-white transition-colors">Бернерс-Ли</a>
+                    </div>
+                    <button id="mobileMenuBtn" class="md:hidden text-slate-300 hover:text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div id="mobileMenu" class="hidden md:hidden nav-blur bg-slate-900/95 border-b border-white/5">
+                <div class="px-4 py-4 space-y-3 text-sm font-medium text-slate-300">
+                    <a href="#team" class="block hover:text-white transition-colors">Команда</a>
+                    <a href="#forster" class="block hover:text-white transition-colors">Форстер</a>
+                    <a href="#licklider" class="block hover:text-white transition-colors">Ликлайдер</a>
+                    <a href="#cerf" class="block hover:text-white transition-colors">Серф</a>
+                    <a href="#berners-lee" class="block hover:text-white transition-colors">Бернерс-Ли</a>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header class="hero-gradient min-h-screen flex items-center justify-center pt-16">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <div class="reveal">
+                    <div class="inline-flex items-center px-4 py-2 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-300 text-sm font-medium mb-8">
+                        <span class="w-2 h-2 rounded-full bg-indigo-400 mr-2 animate-pulse"></span>
+                        История технологий
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-tight mb-8">
+                        Они придумали<br>
+                        <span class="gradient-text">Интернет</span>
+                    </h1>
+                    <p class="text-lg sm:text-xl md:text-2xl text-slate-300 max-w-3xl mx-auto leading-relaxed font-light">
+                        Люди, благодаря которым появилась глобальная компьютерная сеть Интернет
+                    </p>
+                    <div class="mt-12 flex flex-col sm:flex-row gap-4 justify-center">
+                        <a href="#intro" class="px-8 py-4 rounded-full bg-gradient-to-r from-indigo-600 to-cyan-600 text-white font-semibold hover:from-indigo-500 hover:to-cyan-500 transition-all transform hover:scale-105 shadow-lg shadow-indigo-500/25">
+                            Начать чтение
+                        </a>
+                        <a href="#team" class="px-8 py-4 rounded-full border border-slate-600 text-slate-300 font-semibold hover:border-slate-400 hover:text-white transition-all">
+                            К команде
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Intro Text -->
+        <section id="intro" class="py-24 bg-slate-900/50">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal">
+                    <div class="prose prose-lg prose-invert mx-auto">
+                        <p class="text-lg sm:text-xl leading-relaxed text-slate-300 first-letter:text-5xl first-letter:font-bold first-letter:text-indigo-400 first-letter:mr-2 first-letter:float-left">
+                            Глобальная компьютерная сеть – это, без преувеличения, главный технологический прорыв последних десятилетий. Интернет – всемирная система, состоящая из объединенных компьютерных сетей на базе протокола TCP/IP. Это невероятное изобретение 20 века с последующим развитием в 21 веке. Сейчас Интернет – это не просто сеть, а целая информационная вселенная, подчиняющаяся техническим, социальным и государственным законам в различных ее частях. Но кем и когда она была изобретена? На самом деле изобретение Интернета – довольно запутанная история.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Monument Image -->
+        <section class="py-16">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal">
+                    <div class="image-frame rounded-3xl overflow-hidden glow">
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&h=600&fit=crop" 
+                             alt="Памятник Интернету" 
+                             class="w-full h-[300px] sm:h-[400px] md:h-[500px] object-cover transform hover:scale-105 transition-transform duration-700">
+                    </div>
+                    <p class="text-center text-slate-400 mt-6 text-sm uppercase tracking-widest font-medium">Памятник Интернету</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section id="team" class="py-24">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal text-center mb-16">
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">Они придумали <span class="gradient-text">Интернет</span></h2>
+                    <div class="section-divider max-w-xs mx-auto mt-6"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <!-- Card 1 -->
+                    <a href="#forster" class="person-card card-gradient rounded-2xl p-6 border border-white/5 reveal block">
+                        <div class="w-20 h-20 rounded-2xl mb-5 overflow-hidden bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-2xl font-bold text-white">
+                            ЭФ
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Эдвард Морган Форстер</h3>
+                        <p class="text-slate-400 text-sm">Английский писатель</p>
+                    </a>
+                    
+                    <!-- Card 2 -->
+                    <a href="#licklider" class="person-card card-gradient rounded-2xl p-6 border border-white/5 reveal block" style="transition-delay: 100ms;">
+                        <div class="w-20 h-20 rounded-2xl mb-5 overflow-hidden bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-2xl font-bold text-white">
+                            Л
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Джозеф Ликлайдер</h3>
+                        <p class="text-slate-400 text-sm">Американский ученый</p>
+                    </a>
+                    
+                    <!-- Card 3 -->
+                    <a href="#cerf" class="person-card card-gradient rounded-2xl p-6 border border-white/5 reveal block" style="transition-delay: 200ms;">
+                        <div class="w-20 h-20 rounded-2xl mb-5 overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl font-bold text-white">
+                            ВС
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Винтон Серф</h3>
+                        <p class="text-slate-400 text-sm">Американский ученый</p>
+                    </a>
+                    
+                    <!-- Card 4 -->
+                    <a href="#berners-lee" class="person-card card-gradient rounded-2xl p-6 border border-white/5 reveal block" style="transition-delay: 300ms;">
+                        <div class="w-20 h-20 rounded-2xl mb-5 overflow-hidden bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-2xl font-bold text-white">
+                            ТБ
+                        </div>
+                        <h3 class="text-xl font-bold text-white mb-2">Тим Бернерс-Ли</h3>
+                        <p class="text-slate-400 text-sm">Британский изобретатель</p>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Edward Morgan Forster -->
+        <section id="forster" class="py-24 bg-slate-900/30">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal grid md:grid-cols-12 gap-12 items-start">
+                    <div class="md:col-span-4">
+                        <div class="sticky top-24">
+                            <div class="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-indigo-600 to-purple-700 flex items-center justify-center float-animation shadow-2xl shadow-indigo-500/20">
+                                <span class="text-6xl font-black text-white/30">ЭМФ</span>
+                            </div>
+                            <div class="mt-6 text-center">
+                                <span class="text-xs uppercase tracking-widest text-slate-500">1879 — 1970</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-8">
+                        <span class="text-indigo-400 text-sm font-bold uppercase tracking-widest">Писатель-визионер</span>
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 mb-8">Эдвард Морган Форстер</h2>
+                        
+                        <div class="relative pl-8 border-l-2 border-indigo-500/30 mb-8">
+                            <span class="quote-mark absolute -top-8 -left-4">"</span>
+                            <p class="text-lg sm:text-xl text-slate-300 italic leading-relaxed">
+                                Мир изменился до неузнаваемости. На поверхности планеты не осталось ни одной живой души. Человечество теперь живет под землей, в маленьких комнатах-сотах...
+                            </p>
+                        </div>
+                        
+                        <div class="prose prose-lg prose-invert">
+                            <p class="text-slate-300 leading-relaxed">
+                                Английский писатель более ста лет назад описал в повести «Машина останавливается» будущее общества, которое виделось ему совершенно безрадостным. «…Мир изменился до неузнаваемости. На поверхности планеты не осталось ни одной живой души. Человечество теперь живет под землей, в маленьких комнатах-сотах, напичканных самыми передовыми достижениями техники. Все необходимое — под рукой, в буквальном смысле. Люди получили доступ к неограниченным возможностям для общения друг с другом. Стоит нажать на кнопку — и можно поговорить с кем угодно из своих друзей, родственников, приятелей, с любым человеком из любой точки земного шара. А личного общения больше нет, такое явление просто исчезло само собой. Больше нет нужды ехать к кому-то в гости или вообще встреваться лично с другими людьми! Это ли не счастье?…»
+                            </p>
+                            <p class="text-slate-300 leading-relaxed mt-6">
+                                Конечно, антиутопия Форстера гротескна, депрессивна и мрачна. Но ведь не секрет, что интернет и социальные сети, хоть и упростили нашу жизнь, отдалили нас друг от друга.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Joseph Licklider -->
+        <section id="licklider" class="py-24">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal grid md:grid-cols-12 gap-12 items-start">
+                    <div class="md:col-span-8 order-2 md:order-1">
+                        <span class="text-cyan-400 text-sm font-bold uppercase tracking-widest">Отец концепции</span>
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 mb-8">Джозеф Ликлайдер</h2>
+                        
+                        <div class="prose prose-lg prose-invert">
+                            <p class="text-slate-300 leading-relaxed">
+                                Впервые идеи и проекты глобальной компьютерной сети появляются в начале 1960-х годов. В 1962 году в США Джозеф Ликлайдер, который работал тогда в Массачусетском технологическом институте, выпустил серию заметок, в котором описал концепцию «Галактической сети». Название было шуточным, и главное назначение этой сети Ликлайдер видел в удобном обмене данными и программным кодом, но его концепция действительно описывала некоторые принципы глобальной компьютерной сети, напоминавшей современный интернет.
+                            </p>
+                            <p class="text-slate-300 leading-relaxed mt-6">
+                                Вскоре Ликладйер стал руководителем отдела информационных технологий ДАРПА, и во многом благодаря его усилиями через некоторое время это агентство начинает реализацию проекта одной из первых компьютерных сетей АРПАНЕТ.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-4 order-1 md:order-2">
+                        <div class="sticky top-24">
+                            <div class="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-cyan-600 to-blue-700 flex items-center justify-center float-animation shadow-2xl shadow-cyan-500/20">
+                                <span class="text-6xl font-black text-white/30">Л</span>
+                            </div>
+                            <div class="mt-6 text-center">
+                                <span class="text-xs uppercase tracking-widest text-slate-500">1915 — 1990</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vinton Cerf -->
+        <section id="cerf" class="py-24 bg-slate-900/30">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal grid md:grid-cols-12 gap-12 items-start">
+                    <div class="md:col-span-4">
+                        <div class="sticky top-24">
+                            <div class="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center float-animation shadow-2xl shadow-emerald-500/20">
+                                <span class="text-6xl font-black text-white/30">ВС</span>
+                            </div>
+                            <div class="mt-6 text-center">
+                                <span class="text-xs uppercase tracking-widest text-slate-500">1943 — настоящее время</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-8">
+                        <span class="text-emerald-400 text-sm font-bold uppercase tracking-widest">Архитектор протоколов</span>
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 mb-8">Винтон Серф</h2>
+                        
+                        <div class="prose prose-lg prose-invert">
+                            <p class="text-slate-300 leading-relaxed">
+                                Разнообразие аппаратного и программного обеспечения создавало огромные трудности для объединения компьютеров в сеть. Винтон Серф создал универсальный протокол обмена информацией, который позволил бы объединить между собой самые разные компьютеры и локальные сети. Протокол был назван TCP (англ. Transmission-Control Protocol, или Протокол контроля передачи).
+                            </p>
+                            <p class="text-slate-300 leading-relaxed mt-6">
+                                Позже протокол был разделён на две части и получил название TCP/IP (IP — интернет-протокол), тогда же появилось слово «интернет».
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tim Berners-Lee -->
+        <section id="berners-lee" class="py-24">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="reveal grid md:grid-cols-12 gap-12 items-start">
+                    <div class="md:col-span-8 order-2 md:order-1">
+                        <span class="text-orange-400 text-sm font-bold uppercase tracking-widest">Создатель Всемирной паутины</span>
+                        <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold mt-3 mb-8">Тим Бернерс-Ли</h2>
+                        
+                        <div class="prose prose-lg prose-invert">
+                            <p class="text-slate-300 leading-relaxed">
+                                Создателем первого сайта стал Сэр Тимоти Джон Бернерс-Ли. Перед тем, как разработать и запустить первый интернет сайт, британский ученый разработал URL, протокол HTTP, язык HTML и, собственно, сам Интернет. К его достижениям также относится внедрение семантических моделей в протоколы Всемирной Сети.
+                            </p>
+                            <p class="text-slate-300 leading-relaxed mt-6">
+                                В работе над этими масштабными проектами, изменившими наш мир, ему помогал Роберт Кайон. На данный момент Тим Бернерс-Ли управляет Консорциумом Всемирной паутины.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="md:col-span-4 order-1 md:order-2">
+                        <div class="sticky top-24">
+                            <div class="w-full aspect-[3/4] rounded-2xl overflow-hidden bg-gradient-to-br from-orange-600 to-red-700 flex items-center justify-center float-animation shadow-2xl shadow-orange-500/20">
+                                <span class="text-6xl font-black text-white/30">ТБ</span>
+                            </div>
+                            <div class="mt-6 text-center">
+                                <span class="text-xs uppercase tracking-widest text-slate-500">1955 — настоящее время</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-16 border-t border-white/5 bg-slate-900/80">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h3 class="text-2xl font-bold mb-4">Они придумали <span class="gradient-text">Интернет</span></h3>
+                <p class="text-slate-400 max-w-2xl mx-auto mb-8">
+                    История создания глобальной сети — это история людей, которые смогли заглянуть в будущее и сделать его реальностью.
+                </p>
+                <div class="section-divider max-w-xs mx-auto mb-8"></div>
+                <p class="text-slate-500 text-sm">© 2024 История Интернета. Образовательный проект.</p>
+            </div>
+        </footer>
+
+        <!-- Back to Top -->
+        <button id="backToTop" class="back-to-top fixed bottom-8 right-8 p-4 rounded-full bg-indigo-600 text-white shadow-lg shadow-indigo-500/30 hover:bg-indigo-500 transition-colors z-50">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Close mobile menu when clicking a link
+        mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Scroll reveal
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(el => revealObserver.observe(el));
+
+        // Back to top button
+        const backToTop = document.getElementById('backToTop');
+        
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Network background animation
+        const canvas = document.getElementById('networkCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+        const particleCount = 60;
+        const connectionDistance = 150;
+        
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+        }
+        
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2 + 1;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                
+                if (this.x < 0 || this.x > width) this.vx *= -1;
+                if (this.y < 0 || this.y > height) this.vy *= -1;
+            }
+            
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(99, 102, 241, 0.5)';
+                ctx.fill();
+            }
+        }
+        
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle());
+            }
+        }
+        
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            
+            particles.forEach((particle, i) => {
+                particle.update();
+                particle.draw();
+                
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particle.x - particles[j].x;
+                    const dy = particle.y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < connectionDistance) {
+                        ctx.beginPath();
+                        ctx.moveTo(particle.x, particle.y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.strokeStyle = `rgba(99, 102, 241, ${0.2 * (1 - distance / connectionDistance)})`;
+                        ctx.lineWidth = 1;
+                        ctx.stroke();
+                    }
+                }
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        window.addEventListener('resize', () => {
+            resize();
+            initParticles();
+        });
+        
+        resize();
+        initParticles();
+        animate();
+    </script>
+</body>
+</html>
